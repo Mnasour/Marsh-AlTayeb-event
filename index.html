@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>شاشة العرض التفاعلية</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        /* =========================================
+           1. الإعدادات العامة والمتغيرات
+           ========================================= */
+        :root {
+            --lavender-purple: #967bb6;
+            --lavender-dark: #6e5296;
+            --lavender-light: #8965ba;
+            --white: #ffffff;
+            
+            /* 🔴 مسار صورة الخلفية الخاصة بك 🔴 */
+            --bg-image: url('تصميم_بدون_عنوان-removebg-preview.png'); 
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body, html {
+            width: 100%;
+            height: 100%;
+            font-family: 'Tajawal', sans-serif;
+            overflow: hidden;
+            background-color: var(--lavender-light); /* 1. اللون البنفسجي في الطبقة السفلية */
+        }
+
+        .background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: var(--bg-image);
+            background-size: cover;
+            background-position: center;
+            opacity: 0.5; /* 2. جعلنا الصورة شفافة بنسبة 50% */
+            z-index: 0;   /* 3. وضعنا الصورة فوق اللون مباشرة */
+        }
+
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(150, 123, 182, 0.2);
+            backdrop-filter: blur(8px);
+            z-index: 1; /* التظليل والضبابية فوق الصورة */
+        }
+
+        /* =========================================
+           2. إعدادات الصفحات والانتقالات
+           ========================================= */
+        .page {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 2; /* وضعنا المحتوى والأزرار فوق كل شيء */
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.6s ease-in-out, visibility 0.6s;
+        }
+
+        .page.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* =========================================
+           3. الصفحة الأولى (صفحة البداية)
+           ========================================= */
+        #page1 {
+            cursor: pointer;
+        }
+
+        .header-logos {
+            position: absolute;
+            top: 10px;
+            width: 100%;
+            padding: 0 100px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .logo-group {
+            display: flex;
+            gap: 20px;
+        }
+
+        .small-logo {
+            width: 150px;
+            height: auto;
+            object-fit: contain;
+            filter: drop-shadow(0 4px 6px rgba(0,0,0,0.1));
+        }
+
+        .main-logo {
+            width: 550px;
+            max-width: 80%;
+            animation: float 4s ease-in-out infinite;
+            filter: drop-shadow(0 10px 15px rgba(0,0,0,0.2));
+        }
+
+        .tap-to-start {
+            margin-top: 40px;
+            font-size: 2rem;
+            color: var(--white);
+            font-weight: 700;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.3);
+            animation: pulse 2s infinite;
+        }
+
+        /* =========================================
+           4. تصميم الأيقونات والأزرار (لجميع الصفحات)
+           ========================================= */
+        .buttons-container {
+            display: flex;
+            gap: 40px;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+            width: 90%;
+            max-width: 1500px;
+        }
+
+        .action-card {
+            background: var(--white);
+            border-radius: 30px;
+            width: 300px; 
+            height: 300px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-decoration: none;
+            color: var(--lavender-purple);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            border: 2px solid transparent;
+            padding: 30px;
+            text-align: center;
+            cursor: pointer;
+        }
+
+        .action-card:hover, .action-card:active {
+            transform: translateY(-10px) scale(1.03);
+            box-shadow: 0 25px 50px rgba(150, 123, 182, 0.3);
+            border-color: var(--lavender-light);
+        }
+
+        .card-icon {
+            width: 90px;
+            height: 90px;
+            margin-bottom: 25px;
+            fill: var(--lavender-purple);
+            transition: transform 0.3s ease;
+        }
+
+        .action-card:hover .card-icon, .action-card:active .card-icon {
+            transform: scale(1.1);
+        }
+
+        .card-title {
+            font-size: 1.6rem;
+            font-weight: 800;
+            line-height: 1.4;
+        }
+
+        .back-button {
+            position: absolute;
+            bottom: 40px;
+            right: 40px;
+            background: rgba(255, 255, 255, 0.2);
+            color: var(--white);
+            border: 2px solid var(--white);
+            padding: 15px 40px;
+            border-radius: 50px;
+            font-size: 1.5rem;
+            font-weight: 700;
+            cursor: pointer;
+            backdrop-filter: blur(5px);
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        .back-button:hover, .back-button:active {
+            background: var(--white);
+            color: var(--lavender-purple);
+        }
+
+        .page-title {
+            color: var(--white);
+            font-size: 3rem;
+            font-weight: 800;
+            margin-bottom: 50px;
+            text-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        /* =========================================
+           5. شبكة الجهات المشاركة (4 في كل صف)
+           ========================================= */
+        .logos-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr); /* 4 أعمدة في كل صف */
+            gap: 30px; 
+            width: 90%; 
+            max-width: 1400px; /* توسيع لتكفي 4 براحة */
+            justify-items: center;
+        }
+
+        .entity-card {
+            background: var(--white);
+            border-radius: 25px;
+            width: 100%;
+            height: 180px; /* ارتفاع مناسب لـ 4 بطاقات */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 30px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .entity-card:hover, .entity-card:active {
+            transform: scale(1.05);
+        }
+
+        .entity-card img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        /* =========================================
+           6. الحركات (Animations)
+           ========================================= */
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-15px); }
+            100% { transform: translateY(0px); }
+        }
+
+        @keyframes pulse {
+            0% { opacity: 0.6; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.05); }
+            100% { opacity: 0.6; transform: scale(1); }
+        }
+
+        @media (max-width: 1024px) {
+            .action-card { width: 230px; height: 230px; }
+            .card-icon { width: 70px; height: 70px; }
+            .card-title { font-size: 1.3rem; }
+            .page-title { font-size: 2.2rem; margin-bottom: 30px; }
+            .main-logo { width: 300px; }
+            .header-logos { padding: 0 30px; }
+            .small-logo { width: 90px; }
+            .logos-grid { grid-template-columns: repeat(2, 1fr); width: 95%; } /* في الشاشات الصغيرة تصير 2 */
+            .entity-card { height: 160px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="background"></div>
+    <div class="overlay"></div>
+
+    <div id="page1" class="page active" onclick="goToPage(2)">
+        <div class="header-logos">
+            <div class="logo-group right">
+                <img src="28-removebg-preview.png" alt="شعار 1" class="small-logo">
+                <img src="29-removebg-preview.png" alt="شعار 2" class="small-logo">
+            </div>
+            <div class="logo-group left">
+                <img src="30-removebg-preview.png" alt="شعار 3" class="small-logo">
+                <img src="31-removebg-preview.png" alt="شعار 4" class="small-logo">
+            </div>
+        </div>
+
+        <img src="ليالي_مَرَش_الطِّيب-removebg-preview.png" alt="شعار المعرض" class="main-logo">
+        <div class="tap-to-start">المس الشاشة للبدء</div>
+    </div>
+
+    <div id="page2" class="page">
+        <div class="buttons-container">
+            
+            <a href="#" id="link-meetings" class="action-card" target="_blank">
+                <div class="card-title">اللقاءات<br>والفعاليات</div>
+            </a>
+
+            <div class="action-card" onclick="goToPage(3)">
+                <div class="card-title">قصص يوم التأسيس<br>التفاعلية</div>
+            </div>
+
+            <div class="action-card" onclick="goToPage(4)">
+                <div class="card-title">الجهات<br>المشاركة</div>
+            </div>
+
+        </div>
+
+        <button class="back-button" onclick="goToPage(1)">الرئيسية</button>
+    </div>
+
+    <div id="page3" class="page">
+        <h2 class="page-title">قصص يوم التأسيس</h2>
+        <div class="buttons-container">
+            <a href="#" id="link-culture" class="action-card" target="_blank">
+                <div class="card-title">الثقافة<br>والازدهار</div>
+            </a>
+            <a href="#" id="link-mani" class="action-card" target="_blank">
+                <div class="card-title">مانع بن ربيعة<br>المريدي</div>
+            </a>
+            <a href="#" id="link-imam" class="action-card" target="_blank">
+                <div class="card-title">المؤسس الإمام<br>محمد بن سعود</div>
+            </a>
+            <a href="#" id="link-roots" class="action-card" target="_blank">
+                <div class="card-title">جذور<br>التأسيس</div>
+            </a>
+        </div>
+        <button class="back-button" onclick="goToPage(2)">رجوع</button>
+    </div>
+
+    <div id="page4" class="page">
+        <h2 class="page-title">الجهات المشاركة</h2>
+        
+        <div class="logos-grid">
+            
+            <div class="entity-card">
+                <img src="rcjy_gov-logo-ar.png" alt="جهة 1">
+            </div>
+            <div class="entity-card">
+                <img src="ACT_New_logo_page-0001-removebg-preview.png" alt="جهة 2">
+            </div>
+
+            <div class="entity-card">
+                <img src="ليالي_مَرَش_الطِّيب-removebg-preview (2).png" alt="جهة 3">
+            </div>
+            <div class="entity-card">
+                <img src="3751aa89-2971-4684-9000-3e1589de4843-removebg-preview.png" alt="جهة 4">
+            </div>
+             <div class="entity-card">
+                <img src="Milieu (1)_page-0001-Photoroom.png" alt="جهة 4">
+            </div>
+             <div class="entity-card">
+                <img src="banner_glow_page-0001-Photoroom.png" alt="جهة 4">
+            </div>
+             <div class="entity-card">
+                <img src="becb73d1-221b-45bb-9d02-22f6e74211c2-Photoroom.png" alt="جهة 4">
+            </div>
+             <div class="entity-card">
+                <img src="becb73d1-221b-45bb-9d02-22f6e74211c2-Photoroom.png" alt="جهة 4">
+            </div>
+
+
+
+        </div> <button class="back-button" onclick="goToPage(2)">رجوع</button>
+    </div>
+
+    <script>
+        const LINKS = {
+            meetings: "https://drive.google.com/file/d/1PkFq-XOo1us99ckVOS5zC7Uv2sCRySyb/view?usp=sharing",   
+            culture: "https://foundingday.antame.org/chapter4",
+            mani: "https://foundingday.antame.org/chapter2", /* تم تصحيح الرابط هنا */
+            imam: "https://foundingday.antame.org/chapter3",
+            roots: "https://foundingday.antame.org/chapter1"
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('link-meetings').href = LINKS.meetings;
+            document.getElementById('link-culture').href = LINKS.culture;
+            document.getElementById('link-mani').href = LINKS.mani;
+            document.getElementById('link-imam').href = LINKS.imam;
+            document.getElementById('link-roots').href = LINKS.roots;
+        });
+
+        function goToPage(pageNumber) {
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+            document.getElementById('page' + pageNumber).classList.add('active');
+        }
+
+        let inactivityTimer;
+        const INACTIVITY_TIME = 60000;
+
+        function resetTimer() {
+            clearTimeout(inactivityTimer);
+            inactivityTimer = setTimeout(() => goToPage(1), INACTIVITY_TIME);
+        }
+
+        window.onload = resetTimer;
+        document.onmousemove = resetTimer;
+        document.onkeypress = resetTimer;
+        document.ontouchstart = resetTimer; 
+    </script>
+</body>
+</html>
